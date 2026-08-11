@@ -1,0 +1,419 @@
+const cars = [
+  {
+    id: "civic",
+    name: "Civic Si",
+    price: 22000,
+    payment: 395,
+    insurance: 165,
+    fuel: 155,
+    maintenance: 115,
+    hp: 205,
+    power: 38,
+    grip: 48,
+    reliability: 84,
+    note: "Cheap parts, strong community, easy daily."
+  },
+  {
+    id: "brz",
+    name: "BRZ / 86",
+    price: 24500,
+    payment: 430,
+    insurance: 185,
+    fuel: 165,
+    maintenance: 135,
+    hp: 228,
+    power: 42,
+    grip: 66,
+    reliability: 77,
+    note: "Lightweight, balanced, rewards driver mods."
+  },
+  {
+    id: "miata",
+    name: "Miata",
+    price: 21000,
+    payment: 375,
+    insurance: 145,
+    fuel: 145,
+    maintenance: 125,
+    hp: 181,
+    power: 32,
+    grip: 70,
+    reliability: 82,
+    note: "Simple, light, fun before it gets expensive."
+  },
+  {
+    id: "gti",
+    name: "GTI",
+    price: 26000,
+    payment: 470,
+    insurance: 175,
+    fuel: 175,
+    maintenance: 165,
+    hp: 241,
+    power: 54,
+    grip: 55,
+    reliability: 68,
+    note: "Quick daily with huge tune potential."
+  },
+  {
+    id: "mustang",
+    name: "Mustang GT",
+    price: 35500,
+    payment: 640,
+    insurance: 245,
+    fuel: 245,
+    maintenance: 190,
+    hp: 450,
+    power: 78,
+    grip: 50,
+    reliability: 70,
+    note: "Big power now, big tire budget later."
+  },
+  {
+    id: "z",
+    name: "350Z",
+    price: 17500,
+    payment: 325,
+    insurance: 190,
+    fuel: 210,
+    maintenance: 205,
+    hp: 306,
+    power: 60,
+    grip: 52,
+    reliability: 58,
+    note: "Affordable entry, inspect hard before buying."
+  }
+];
+
+const mods = [
+  { id: "inspection", name: "Pre-purchase inspection", category: "Buy smart", cost: 180, power: 0, grip: 0, reliability: 8, xp: 28, stage: "Scout" },
+  { id: "fluids", name: "Full fluids and filters", category: "Baseline", cost: 340, power: 0, grip: 0, reliability: 12, xp: 35, stage: "Bond" },
+  { id: "tires", name: "Good summer tires", category: "Grip", cost: 920, power: 0, grip: 18, reliability: 2, xp: 55, stage: "Trust" },
+  { id: "brakes", name: "Pads, rotors, fluid", category: "Control", cost: 780, power: 0, grip: 9, reliability: 6, xp: 48, stage: "Trust" },
+  { id: "suspension", name: "Quality suspension kit", category: "Handling", cost: 1650, power: 0, grip: 16, reliability: -2, xp: 68, stage: "Style" },
+  { id: "wheels", name: "Light wheels", category: "Feel", cost: 1450, power: 0, grip: 8, reliability: 0, xp: 42, stage: "Style" },
+  { id: "intake", name: "Intake and exhaust", category: "Sound", cost: 1250, power: 7, grip: 0, reliability: -1, xp: 38, stage: "Voice" },
+  { id: "tune", name: "Conservative tune", category: "Power", cost: 950, power: 16, grip: 0, reliability: -4, xp: 58, stage: "Power" },
+  { id: "cooling", name: "Cooling support", category: "Reliable power", cost: 1050, power: 0, grip: 0, reliability: 10, xp: 44, stage: "Power" },
+  { id: "detail", name: "Paint correction and tint", category: "Pride", cost: 720, power: 0, grip: 0, reliability: 1, xp: 30, stage: "Pride" }
+];
+
+const badges = [
+  { id: "washed", name: "Cleaned inside and out", meta: "+12 bond" },
+  { id: "logbook", name: "Started a service log", meta: "+16 bond" },
+  { id: "torque", name: "Checked torque and tire pressure", meta: "+18 bond" },
+  { id: "route", name: "Took a proper shakedown drive", meta: "+20 bond" },
+  { id: "meet", name: "Went to a meet or track day", meta: "+26 bond" }
+];
+
+const defaultState = {
+  carId: "civic",
+  income: 3600,
+  savings: 4500,
+  monthlySpend: 750,
+  modBudget: 250,
+  selectedMods: ["inspection"],
+  badges: ["logbook"],
+  nickname: "First build",
+  goal: "daily",
+  mileage: 68000
+};
+
+let state = loadState();
+
+const $ = (selector) => document.querySelector(selector);
+const money = (value) => value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem("starterGarageState");
+    return saved ? { ...defaultState, ...JSON.parse(saved) } : { ...defaultState };
+  } catch {
+    return { ...defaultState };
+  }
+}
+
+function saveState() {
+  localStorage.setItem("starterGarageState", JSON.stringify(state));
+  $("#saveState").textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function getCar() {
+  return cars.find((car) => car.id === state.carId) || cars[0];
+}
+
+function getSelectedMods() {
+  return mods.filter((mod) => state.selectedMods.includes(mod.id));
+}
+
+function getCompletedBadges() {
+  return badges.filter((badge) => state.badges.includes(badge.id));
+}
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function calcBuild() {
+  const car = getCar();
+  const selected = getSelectedMods();
+  const badgeXp = getCompletedBadges().reduce((total, badge) => {
+    const points = Number((badge.meta.match(/\d+/) || [0])[0]);
+    return total + points;
+  }, 0);
+  const xp = selected.reduce((total, mod) => total + mod.xp, 0) + badgeXp;
+  const level = clamp(1 + Math.floor(xp / 100), 1, 12);
+  const bond = clamp(xp % 100, 0, 100);
+  const buildCost = selected.reduce((total, mod) => total + mod.cost, 0);
+  const power = clamp(car.power + selected.reduce((total, mod) => total + mod.power, 0), 0, 100);
+  const grip = clamp(car.grip + selected.reduce((total, mod) => total + mod.grip, 0), 0, 100);
+  const reliability = clamp(car.reliability + selected.reduce((total, mod) => total + mod.reliability, 0), 0, 100);
+  return { car, selected, xp, level, bond, buildCost, power, grip, reliability };
+}
+
+function calcMoney() {
+  const car = getCar();
+  const ownership = car.payment + car.insurance + car.fuel + car.maintenance;
+  const targetCash = Math.round(car.price * 0.2 + 1200);
+  const gap = Math.max(0, targetCash - state.savings);
+  const monthsReady = state.modBudget > 0 ? Math.ceil(gap / state.modBudget) : (gap > 0 ? Infinity : 0);
+  const incomeCap = Math.round(state.income * 0.18);
+  const spendFit = state.monthlySpend >= ownership;
+  const incomeFit = ownership <= incomeCap;
+  const cashScore = clamp((state.savings / targetCash) * 42, 0, 42);
+  const spendScore = spendFit ? 33 : clamp((state.monthlySpend / ownership) * 33, 0, 33);
+  const incomeScore = incomeFit ? 25 : clamp((incomeCap / ownership) * 25, 0, 25);
+  const score = Math.round(cashScore + spendScore + incomeScore);
+  return { ownership, targetCash, gap, monthsReady, incomeCap, score, spendFit, incomeFit };
+}
+
+function renderCarChoices() {
+  $("#carSelectRow").innerHTML = cars.map((car) => `
+    <button class="car-choice ${car.id === state.carId ? "active" : ""}" type="button" data-car="${car.id}">
+      <strong>${car.name}</strong>
+      <span>${money(car.price)} est.</span>
+    </button>
+  `).join("");
+}
+
+function renderHero() {
+  const build = calcBuild();
+  $("#garageTitle").textContent = state.nickname || build.car.name;
+  $("#buildLevel").textContent = build.level;
+  $("#bondScore").textContent = build.bond + "%";
+  $("#buildCost").textContent = money(build.buildCost);
+  $("#stageLabel").textContent = getStageLabel(build);
+  $("#bondBar").style.width = build.bond + "%";
+  const next = getNextMove();
+  $("#nextLevelText").textContent = next ? money(next.cost) + " next" : "Build path complete";
+}
+
+function getStageLabel(build) {
+  if (build.level >= 8) return "Dialed";
+  if (build.level >= 6) return "Built";
+  if (build.level >= 4) return "Trusted";
+  if (build.level >= 2) return "Bonded";
+  return "Stock";
+}
+
+function renderBuyPlan() {
+  $("#incomeInput").value = state.income;
+  $("#savingsInput").value = state.savings;
+  $("#monthlyInput").value = state.monthlySpend;
+  $("#modBudgetInput").value = state.modBudget;
+
+  const car = getCar();
+  const moneyPlan = calcMoney();
+  $("#readinessScore").textContent = moneyPlan.score + "%";
+  $("#cashTarget").textContent = money(moneyPlan.targetCash);
+  $("#monthlyTotal").textContent = money(moneyPlan.ownership);
+  $("#monthsReady").textContent = Number.isFinite(moneyPlan.monthsReady) ? String(moneyPlan.monthsReady) : "No plan";
+
+  if (moneyPlan.score >= 82) {
+    $("#readinessBadge").textContent = "Ready";
+    $("#readinessTitle").textContent = car.name + " is in range";
+    $("#readinessText").textContent = "Cash, monthly budget, and income ratio are lined up. Keep the first mod money for inspection, tires, brakes, and fluids.";
+  } else if (moneyPlan.score >= 58) {
+    $("#readinessBadge").textContent = "Close";
+    $("#readinessTitle").textContent = "Wait before buying";
+    $("#readinessText").textContent = "The car is possible, but the budget is tight. Build the cash buffer first so repairs do not kill the build.";
+  } else {
+    $("#readinessBadge").textContent = "Stretch";
+    $("#readinessTitle").textContent = "Pick cheaper or save longer";
+    $("#readinessText").textContent = "This setup is too expensive right now. Lower the car price, raise savings, or reduce the monthly ownership target.";
+  }
+}
+
+function renderMods() {
+  $("#modList").innerHTML = mods.map((mod) => `
+    <label class="mod-item">
+      <input type="checkbox" data-mod="${mod.id}" ${state.selectedMods.includes(mod.id) ? "checked" : ""}>
+      <span>
+        <span class="mod-title">${mod.name}</span>
+        <span class="mod-meta">${mod.category} / ${mod.stage} / +${mod.xp} bond</span>
+      </span>
+      <strong class="mod-price">${money(mod.cost)}</strong>
+    </label>
+  `).join("");
+
+  const build = calcBuild();
+  $("#powerMeter").value = build.power;
+  $("#gripMeter").value = build.grip;
+  $("#reliabilityMeter").value = build.reliability;
+
+  const next = getNextMove();
+  if (next) {
+    $("#nextMoveTitle").textContent = next.name;
+    $("#nextMoveText").textContent = next.category + " should come next because it gives the build progress without turning the car into a money pit too early.";
+    $("#completeNextBtn").disabled = false;
+    $("#completeNextBtn").textContent = "Complete " + money(next.cost);
+  } else {
+    $("#nextMoveTitle").textContent = "Build path complete";
+    $("#nextMoveText").textContent = "The starter path is finished. Keep logging maintenance before chasing bigger power.";
+    $("#completeNextBtn").disabled = true;
+    $("#completeNextBtn").textContent = "Complete";
+  }
+}
+
+function getNextMove() {
+  return mods.find((mod) => !state.selectedMods.includes(mod.id));
+}
+
+function renderGarage() {
+  const build = calcBuild();
+  $("#nicknameInput").value = state.nickname;
+  $("#goalInput").value = state.goal;
+  $("#mileageInput").value = state.mileage;
+  $("#badgeList").innerHTML = badges.map((badge) => `
+    <label class="badge-item">
+      <input type="checkbox" data-badge="${badge.id}" ${state.badges.includes(badge.id) ? "checked" : ""}>
+      <span>
+        <span class="badge-title">${badge.name}</span>
+        <span class="badge-meta">${badge.meta}</span>
+      </span>
+      <strong class="mod-price">${state.badges.includes(badge.id) ? "Done" : "Open"}</strong>
+    </label>
+  `).join("");
+
+  $("#buildCard").innerHTML = `
+    <div><span>Platform</span><strong>${build.car.name}</strong></div>
+    <div><span>Goal</span><strong>${goalName(state.goal)}</strong></div>
+    <div><span>Power estimate</span><strong>${build.car.hp + build.selected.reduce((total, mod) => total + Math.round(mod.power * 2.4), 0)} hp</strong></div>
+    <div><span>Mileage</span><strong>${Number(state.mileage || 0).toLocaleString()} mi</strong></div>
+  `;
+}
+
+function goalName(goal) {
+  return {
+    daily: "Daily",
+    street: "Street",
+    track: "Track",
+    show: "Show"
+  }[goal] || "Daily";
+}
+
+function renderCosts() {
+  const car = getCar();
+  const costs = [
+    ["Payment", car.payment],
+    ["Insurance", car.insurance],
+    ["Fuel", car.fuel],
+    ["Maintenance reserve", car.maintenance],
+    ["Mod fund", state.modBudget]
+  ];
+  $("#costList").innerHTML = costs.map(([label, value]) => `
+    <div class="cost-item">
+      <span>${label}</span>
+      <strong>${money(value)}</strong>
+    </div>
+  `).join("");
+
+  const selected = getSelectedMods();
+  const total = selected.reduce((sum, mod) => sum + mod.cost, 0);
+  $("#selectedModsCount").textContent = selected.length;
+  $("#totalPartsEstimate").textContent = money(total);
+  $("#modTimeline").textContent = state.modBudget > 0 ? Math.ceil(total / state.modBudget) + " months" : "No budget";
+}
+
+function renderAll() {
+  renderCarChoices();
+  renderHero();
+  renderBuyPlan();
+  renderMods();
+  renderGarage();
+  renderCosts();
+  saveState();
+}
+
+function bindEvents() {
+  document.addEventListener("click", (event) => {
+    const carButton = event.target.closest("[data-car]");
+    if (carButton) {
+      state.carId = carButton.dataset.car;
+      if (!state.nickname || state.nickname === "First build") {
+        state.nickname = getCar().name;
+      }
+      renderAll();
+      return;
+    }
+
+    const tab = event.target.closest("[data-view]");
+    if (tab) {
+      document.querySelectorAll(".tab").forEach((button) => button.classList.toggle("active", button === tab));
+      document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === "view-" + tab.dataset.view));
+      return;
+    }
+  });
+
+  document.addEventListener("change", (event) => {
+    const mod = event.target.closest("[data-mod]");
+    if (mod) {
+      state.selectedMods = mod.checked
+        ? [...new Set([...state.selectedMods, mod.dataset.mod])]
+        : state.selectedMods.filter((id) => id !== mod.dataset.mod);
+      renderAll();
+      return;
+    }
+
+    const badge = event.target.closest("[data-badge]");
+    if (badge) {
+      state.badges = badge.checked
+        ? [...new Set([...state.badges, badge.dataset.badge])]
+        : state.badges.filter((id) => id !== badge.dataset.badge);
+      renderAll();
+    }
+  });
+
+  [
+    ["incomeInput", "income"],
+    ["savingsInput", "savings"],
+    ["monthlyInput", "monthlySpend"],
+    ["modBudgetInput", "modBudget"],
+    ["mileageInput", "mileage"]
+  ].forEach(([id, key]) => {
+    $("#" + id).addEventListener("input", (event) => {
+      state[key] = Number(event.target.value || 0);
+      renderAll();
+    });
+  });
+
+  $("#nicknameInput").addEventListener("input", (event) => {
+    state.nickname = event.target.value;
+    renderAll();
+  });
+
+  $("#goalInput").addEventListener("change", (event) => {
+    state.goal = event.target.value;
+    renderAll();
+  });
+
+  $("#completeNextBtn").addEventListener("click", () => {
+    const next = getNextMove();
+    if (!next) return;
+    state.selectedMods = [...new Set([...state.selectedMods, next.id])];
+    renderAll();
+  });
+}
+
+bindEvents();
+renderAll();

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Starter Garage</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero">
+        <img class="hero-image" src="assets/garage-hero.png" alt="Modified coupe in a clean garage">
+        <div class="hero-shade"></div>
+
+        <div class="topbar">
+          <div class="brand">
+            <span class="brand-mark">SG</span>
+            <span>Starter Garage</span>
+          </div>
+          <div class="save-state" id="saveState">Saved locally</div>
+        </div>
+
+        <div class="hero-content">
+          <section class="garage-panel">
+            <div class="panel-heading">
+              <p class="eyebrow">Starter build</p>
+              <h1 id="garageTitle">Choose your first car</h1>
+            </div>
+
+            <div class="car-select-row" id="carSelectRow"></div>
+
+            <div class="stat-grid">
+              <article>
+                <span>Build Level</span>
+                <strong id="buildLevel">1</strong>
+              </article>
+              <article>
+                <span>Bond</span>
+                <strong id="bondScore">0%</strong>
+              </article>
+              <article>
+                <span>Build Cost</span>
+                <strong id="buildCost">$0</strong>
+              </article>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-label">
+                <span id="stageLabel">Stock</span>
+                <span id="nextLevelText">$0 to next move</span>
+              </div>
+              <div class="progress-track">
+                <span id="bondBar"></span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="tabs" role="tablist" aria-label="Garage views">
+          <button class="tab active" type="button" data-view="buy">Buy Plan</button>
+          <button class="tab" type="button" data-view="mods">Mod Path</button>
+          <button class="tab" type="button" data-view="garage">Garage</button>
+          <button class="tab" type="button" data-view="costs">Ownership</button>
+        </div>
+
+        <section class="view active" id="view-buy">
+          <div class="two-col">
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Money check</p>
+                <h2>Can you afford it?</h2>
+              </div>
+              <div class="input-grid">
+                <label>
+                  Monthly income
+                  <input id="incomeInput" type="number" min="0" step="50">
+                </label>
+                <label>
+                  Current savings
+                  <input id="savingsInput" type="number" min="0" step="50">
+                </label>
+                <label>
+                  Max car spend / month
+                  <input id="monthlyInput" type="number" min="0" step="25">
+                </label>
+                <label>
+                  Mod budget / month
+                  <input id="modBudgetInput" type="number" min="0" step="25">
+                </label>
+              </div>
+            </section>
+
+            <section class="tool-panel result-panel">
+              <div class="result-top">
+                <span id="readinessBadge">Checking</span>
+                <strong id="readinessScore">0%</strong>
+              </div>
+              <h2 id="readinessTitle">Pick a car</h2>
+              <p id="readinessText"></p>
+              <div class="money-lines">
+                <div><span>Target cash before buying</span><strong id="cashTarget">$0</strong></div>
+                <div><span>Estimated monthly ownership</span><strong id="monthlyTotal">$0</strong></div>
+                <div><span>Months until ready</span><strong id="monthsReady">0</strong></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-mods">
+          <div class="two-col wide-left">
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Build tree</p>
+                <h2>Make it better slowly</h2>
+              </div>
+              <div class="mod-list" id="modList"></div>
+            </section>
+
+            <aside class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Next move</p>
+                <h2 id="nextMoveTitle">Baseline maintenance</h2>
+              </div>
+              <p id="nextMoveText"></p>
+              <div class="score-bars">
+                <div>
+                  <span>Power</span>
+                  <meter id="powerMeter" min="0" max="100" value="0"></meter>
+                </div>
+                <div>
+                  <span>Grip</span>
+                  <meter id="gripMeter" min="0" max="100" value="0"></meter>
+                </div>
+                <div>
+                  <span>Reliability</span>
+                  <meter id="reliabilityMeter" min="0" max="100" value="0"></meter>
+                </div>
+              </div>
+              <button class="primary-action" type="button" id="completeNextBtn">Complete Next Move</button>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-garage">
+          <div class="garage-grid">
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Identity</p>
+                <h2>Your car</h2>
+              </div>
+              <label>
+                Nickname
+                <input id="nicknameInput" type="text" maxlength="32">
+              </label>
+              <label>
+                Goal
+                <select id="goalInput">
+                  <option value="daily">Daily driver</option>
+                  <option value="street">Street build</option>
+                  <option value="track">Track days</option>
+                  <option value="show">Show car</option>
+                </select>
+              </label>
+              <label>
+                Mileage
+                <input id="mileageInput" type="number" min="0" step="500">
+              </label>
+            </section>
+
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Care loop</p>
+                <h2>Maintenance badges</h2>
+              </div>
+              <div class="badge-list" id="badgeList"></div>
+            </section>
+
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Snapshot</p>
+                <h2>Build card</h2>
+              </div>
+              <div class="build-card" id="buildCard"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-costs">
+          <div class="two-col">
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Reality check</p>
+                <h2>Monthly ownership</h2>
+              </div>
+              <div class="cost-list" id="costList"></div>
+            </section>
+
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Expensive hobby</p>
+                <h2>Build forecast</h2>
+              </div>
+              <div class="forecast">
+                <div>
+                  <span>Selected mods</span>
+                  <strong id="selectedModsCount">0</strong>
+                </div>
+                <div>
+                  <span>Total parts estimate</span>
+                  <strong id="totalPartsEstimate">$0</strong>
+                </div>
+                <div>
+                  <span>Timeline at your mod budget</span>
+                  <strong id="modTimeline">0 months</strong>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
