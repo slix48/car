@@ -231,11 +231,12 @@ function calcMoney() {
   const incomeCap = Math.round(state.income * 0.18);
   const spendFit = state.monthlySpend >= ownership;
   const incomeFit = ownership <= incomeCap;
+  const monthlyGap = Math.max(0, ownership - state.monthlySpend);
   const cashScore = clamp((state.savings / targetCash) * 42, 0, 42);
   const spendScore = spendFit ? 33 : clamp((state.monthlySpend / ownership) * 33, 0, 33);
   const incomeScore = incomeFit ? 25 : clamp((incomeCap / ownership) * 25, 0, 25);
   const score = Math.round(cashScore + spendScore + incomeScore);
-  return { ownership, targetCash, gap, monthsReady, incomeCap, score, spendFit, incomeFit };
+  return { ownership, targetCash, gap, monthsReady, incomeCap, score, spendFit, incomeFit, monthlyGap };
 }
 
 function getServicePlan() {
@@ -297,6 +298,7 @@ function renderBuyPlan() {
   $("#cashTarget").textContent = money(moneyPlan.targetCash);
   $("#monthlyTotal").textContent = money(moneyPlan.ownership);
   $("#monthsReady").textContent = Number.isFinite(moneyPlan.monthsReady) ? String(moneyPlan.monthsReady) : "No plan";
+  renderBudgetGaps(moneyPlan);
 
   if (moneyPlan.score >= 82) {
     $("#readinessBadge").textContent = "Ready";
@@ -311,6 +313,34 @@ function renderBuyPlan() {
     $("#readinessTitle").textContent = "Pick cheaper or save longer";
     $("#readinessText").textContent = "This setup is too expensive right now. Lower the car price, raise savings, or reduce the monthly ownership target.";
   }
+}
+
+function renderBudgetGaps(moneyPlan) {
+  const incomeGap = Math.max(0, moneyPlan.ownership - moneyPlan.incomeCap);
+  const gaps = [
+    {
+      label: "Cash buffer",
+      value: moneyPlan.gap > 0 ? money(moneyPlan.gap) + " short" : "Covered",
+      ok: moneyPlan.gap === 0
+    },
+    {
+      label: "Monthly budget",
+      value: moneyPlan.monthlyGap > 0 ? money(moneyPlan.monthlyGap) + " over" : money(state.monthlySpend - moneyPlan.ownership) + " room",
+      ok: moneyPlan.spendFit
+    },
+    {
+      label: "Income ratio",
+      value: incomeGap > 0 ? money(incomeGap) + " over cap" : "Within 18%",
+      ok: moneyPlan.incomeFit
+    }
+  ];
+
+  $("#budgetGapList").innerHTML = gaps.map((item) => `
+    <div class="gap-item ${item.ok ? "ok" : "warn"}">
+      <span>${item.label}</span>
+      <strong>${item.value}</strong>
+    </div>
+  `).join("");
 }
 
 function renderMods() {
