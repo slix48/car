@@ -128,6 +128,8 @@ const defaultState = {
   mileage: 68000
 };
 
+const STORAGE_KEY = "starterGarageState";
+
 let state = loadState();
 
 const $ = (selector) => document.querySelector(selector);
@@ -135,16 +137,56 @@ const money = (value) => value.toLocaleString("en-US", { style: "currency", curr
 
 function loadState() {
   try {
-    const saved = localStorage.getItem("starterGarageState");
-    return saved ? { ...defaultState, ...JSON.parse(saved) } : { ...defaultState };
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return normalizeState(saved ? JSON.parse(saved) : defaultState);
   } catch {
-    return { ...defaultState };
+    return normalizeState(defaultState);
   }
 }
 
 function saveState() {
-  localStorage.setItem("starterGarageState", JSON.stringify(state));
-  $("#saveState").textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeState(state)));
+    $("#saveState").textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  } catch {
+    $("#saveState").textContent = "Saving unavailable";
+  }
+}
+
+function normalizeState(value) {
+  const raw = value && typeof value === "object" ? value : defaultState;
+  const carIds = cars.map((car) => car.id);
+  const modIds = mods.map((mod) => mod.id);
+  const badgeIds = badges.map((badge) => badge.id);
+  const serviceIds = serviceItems.map((item) => item.id);
+  const goals = ["daily", "street", "track", "show"];
+  return {
+    carId: carIds.includes(raw.carId) ? raw.carId : defaultState.carId,
+    income: normalizeMoneyInput(raw.income, defaultState.income),
+    savings: normalizeMoneyInput(raw.savings, defaultState.savings),
+    monthlySpend: normalizeMoneyInput(raw.monthlySpend, defaultState.monthlySpend),
+    modBudget: normalizeMoneyInput(raw.modBudget, defaultState.modBudget),
+    selectedMods: normalizeIdList(raw.selectedMods, modIds, defaultState.selectedMods),
+    badges: normalizeIdList(raw.badges, badgeIds, defaultState.badges),
+    completedServices: normalizeIdList(raw.completedServices, serviceIds, defaultState.completedServices),
+    nickname: normalizeNickname(raw.nickname),
+    goal: goals.includes(raw.goal) ? raw.goal : defaultState.goal,
+    mileage: normalizeMoneyInput(raw.mileage, defaultState.mileage)
+  };
+}
+
+function normalizeMoneyInput(value, fallback) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.max(0, Math.round(number)) : fallback;
+}
+
+function normalizeIdList(value, allowedIds, fallback) {
+  const source = Array.isArray(value) ? value : fallback;
+  return [...new Set(source.filter((id) => allowedIds.includes(id)))];
+}
+
+function normalizeNickname(value) {
+  return String(value ?? defaultState.nickname).trim().slice(0, 32);
 }
 
 function getCar() {
@@ -413,13 +455,18 @@ function exportBuild() {
 
 function resetGarage() {
   if (!confirm("Reset this locally saved garage?")) return;
-  state = { ...defaultState };
-  localStorage.removeItem("starterGarageState");
+  state = normalizeState(defaultState);
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    $("#saveState").textContent = "Saving unavailable";
+  }
   renderAll();
   $("#garageActionNote").textContent = "Garage reset to the starter setup.";
 }
 
 function renderAll() {
+  state = normalizeState(state);
   renderCarChoices();
   renderHero();
   renderBuyPlan();
