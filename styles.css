@@ -299,7 +299,8 @@ h2 {
 }
 
 .two-col,
-.garage-grid {
+.garage-grid,
+.ownership-grid {
   display: grid;
   gap: 12px;
 }
@@ -314,6 +315,11 @@ h2 {
 
 .garage-grid {
   grid-template-columns: 0.8fr 1fr 1fr;
+}
+
+.ownership-grid {
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+  margin-top: 12px;
 }
 
 .tool-panel {
@@ -389,14 +395,17 @@ select:focus {
 
 .mod-list,
 .badge-list,
-.cost-list {
+.cost-list,
+.service-list,
+.garage-actions {
   display: grid;
   gap: 10px;
 }
 
 .mod-item,
 .badge-item,
-.cost-item {
+.cost-item,
+.service-item {
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: 12px;
@@ -408,14 +417,16 @@ select:focus {
 }
 
 .mod-item input,
-.badge-item input {
+.badge-item input,
+.service-item input {
   width: 20px;
   height: 20px;
   accent-color: var(--green);
 }
 
 .mod-title,
-.badge-title {
+.badge-title,
+.service-title {
   display: block;
   color: var(--text);
   font-weight: 800;
@@ -423,11 +434,13 @@ select:focus {
 
 .mod-meta,
 .badge-meta,
+.service-meta,
 .cost-item span {
   display: block;
   margin-top: 4px;
   color: var(--muted);
   font-size: 12px;
+  line-height: 1.35;
 }
 
 .mod-price,
@@ -435,6 +448,29 @@ select:focus {
   color: var(--steel);
   font-size: 14px;
   white-space: nowrap;
+}
+
+.service-item {
+  grid-template-columns: auto minmax(0, 1fr) minmax(88px, auto);
+}
+
+.service-item.done {
+  opacity: 0.68;
+}
+
+.service-item strong {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+  color: var(--steel);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.service-item small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
 }
 
 .score-bars {
@@ -478,6 +514,28 @@ meter::-webkit-meter-optimum-value {
   font-weight: 850;
 }
 
+.secondary-action {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 7px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--line);
+  font-weight: 850;
+}
+
+.secondary-action.danger {
+  color: #ffb6af;
+  background: rgba(217, 75, 67, 0.13);
+  border-color: rgba(217, 75, 67, 0.32);
+}
+
+.action-note {
+  margin: 16px 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
 .primary-action:active {
   transform: translateY(1px);
 }
@@ -504,7 +562,8 @@ meter::-webkit-meter-optimum-value {
 
   .two-col,
   .wide-left,
-  .garage-grid {
+  .garage-grid,
+  .ownership-grid {
     grid-template-columns: 1fr;
   }
 
@@ -533,6 +592,18 @@ meter::-webkit-meter-optimum-value {
   .input-grid,
   .tabs {
     grid-template-columns: 1fr;
+  }
+
+  .service-item,
+  .mod-item,
+  .badge-item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .service-item strong,
+  .mod-price {
+    grid-column: 2;
+    justify-items: start;
   }
 
   .tabs {

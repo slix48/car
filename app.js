@@ -106,6 +106,14 @@ const badges = [
   { id: "meet", name: "Went to a meet or track day", meta: "+26 bond" }
 ];
 
+const serviceItems = [
+  { id: "oil", name: "Oil and filter", interval: 5000, cost: 95, note: "Fresh oil is cheap insurance before adding power." },
+  { id: "tires", name: "Tire pressure and tread check", interval: 3000, cost: 0, note: "Check wear before spirited drives or long trips." },
+  { id: "brakes", name: "Brake inspection", interval: 10000, cost: 140, note: "Pads, rotors, and fluid decide how much fun is safe." },
+  { id: "alignment", name: "Alignment check", interval: 12000, cost: 125, note: "Protects tires and keeps the car predictable." },
+  { id: "coolant", name: "Coolant and belts lookover", interval: 30000, cost: 210, note: "Heat control matters more once the build gets faster." }
+];
+
 const defaultState = {
   carId: "civic",
   income: 3600,
@@ -114,6 +122,7 @@ const defaultState = {
   modBudget: 250,
   selectedMods: ["inspection"],
   badges: ["logbook"],
+  completedServices: [],
   nickname: "First build",
   goal: "daily",
   mileage: 68000
@@ -185,6 +194,24 @@ function calcMoney() {
   const incomeScore = incomeFit ? 25 : clamp((incomeCap / ownership) * 25, 0, 25);
   const score = Math.round(cashScore + spendScore + incomeScore);
   return { ownership, targetCash, gap, monthsReady, incomeCap, score, spendFit, incomeFit };
+}
+
+function getServicePlan() {
+  const mileage = Number(state.mileage || 0);
+  return serviceItems.map((item) => {
+    const remainder = mileage % item.interval;
+    const dueIn = remainder === 0 ? 0 : item.interval - remainder;
+    const done = state.completedServices.includes(item.id);
+    const priority = done ? "Logged" : dueIn <= 1000 ? "Due soon" : dueIn <= 3000 ? "Plan" : "Later";
+    return { ...item, dueIn, done, priority };
+  }).sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return a.dueIn - b.dueIn;
+  });
+}
+
+function getRemainingMods() {
+  return mods.filter((mod) => !state.selectedMods.includes(mod.id));
 }
 
 function renderCarChoices() {
@@ -330,9 +357,66 @@ function renderCosts() {
 
   const selected = getSelectedMods();
   const total = selected.reduce((sum, mod) => sum + mod.cost, 0);
+  const remainingTotal = getRemainingMods().reduce((sum, mod) => sum + mod.cost, 0);
+  const reserveHealth = clamp(Math.round((state.modBudget / Math.max(car.maintenance + 100, 1)) * 100), 0, 100);
   $("#selectedModsCount").textContent = selected.length;
   $("#totalPartsEstimate").textContent = money(total);
   $("#modTimeline").textContent = state.modBudget > 0 ? Math.ceil(total / state.modBudget) + " months" : "No budget";
+  $("#remainingPartsEstimate").textContent = money(remainingTotal);
+  $("#reserveHealth").textContent = reserveHealth + "%";
+  renderServicePlan();
+}
+
+function renderServicePlan() {
+  $("#serviceList").innerHTML = getServicePlan().map((item) => `
+    <label class="service-item ${item.done ? "done" : ""}">
+      <input type="checkbox" data-service="${item.id}" ${item.done ? "checked" : ""}>
+      <span>
+        <span class="service-title">${item.name}</span>
+        <span class="service-meta">${item.note}</span>
+      </span>
+      <strong>
+        <span>${item.priority}</span>
+        <small>${item.done ? "This cycle" : item.dueIn.toLocaleString() + " mi"}</small>
+      </strong>
+    </label>
+  `).join("");
+}
+
+function exportBuild() {
+  const build = calcBuild();
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    car: build.car.name,
+    nickname: state.nickname,
+    goal: goalName(state.goal),
+    mileage: Number(state.mileage || 0),
+    level: build.level,
+    selectedMods: getSelectedMods().map((mod) => ({ name: mod.name, cost: mod.cost })),
+    completedBadges: getCompletedBadges().map((badge) => badge.name),
+    servicePlan: getServicePlan().map((item) => ({
+      name: item.name,
+      priority: item.priority,
+      dueInMiles: item.done ? 0 : item.dueIn,
+      estimatedCost: item.cost
+    }))
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "starter-garage-build.json";
+  link.click();
+  URL.revokeObjectURL(url);
+  $("#garageActionNote").textContent = "Exported a build snapshot.";
+}
+
+function resetGarage() {
+  if (!confirm("Reset this locally saved garage?")) return;
+  state = { ...defaultState };
+  localStorage.removeItem("starterGarageState");
+  renderAll();
+  $("#garageActionNote").textContent = "Garage reset to the starter setup.";
 }
 
 function renderAll() {
@@ -363,6 +447,16 @@ function bindEvents() {
       document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === "view-" + tab.dataset.view));
       return;
     }
+
+    const action = event.target.closest("[data-action]");
+    if (action?.dataset.action === "export") {
+      exportBuild();
+      return;
+    }
+
+    if (action?.dataset.action === "reset") {
+      resetGarage();
+    }
   });
 
   document.addEventListener("change", (event) => {
@@ -380,6 +474,15 @@ function bindEvents() {
       state.badges = badge.checked
         ? [...new Set([...state.badges, badge.dataset.badge])]
         : state.badges.filter((id) => id !== badge.dataset.badge);
+      renderAll();
+      return;
+    }
+
+    const service = event.target.closest("[data-service]");
+    if (service) {
+      state.completedServices = service.checked
+        ? [...new Set([...state.completedServices, service.dataset.service])]
+        : state.completedServices.filter((id) => id !== service.dataset.service);
       renderAll();
     }
   });
