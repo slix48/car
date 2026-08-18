@@ -9,3 +9,9 @@ python -m http.server 5188
 ```
 
 Then visit `http://localhost:5188`.
+
+Validate the static app with:
+
+```powershell
+npm run validate
+```
