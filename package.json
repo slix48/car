@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "check": "node --check app.js",
+    "serve": "node scripts/serve-static.js",
     "validate": "node scripts/validate-static.js"
   }
 }

@@ -5,7 +5,7 @@ A static car enthusiast app for picking a starter car, planning affordable owner
 Open `index.html` directly or serve the folder with:
 
 ```powershell
-python -m http.server 5188
+npm run serve
 ```
 
 Then visit `http://localhost:5188`.
