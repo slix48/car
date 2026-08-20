@@ -223,7 +223,10 @@ function calcBuild() {
 }
 
 function calcMoney() {
-  const car = getCar();
+  return calcMoneyForCar(getCar());
+}
+
+function calcMoneyForCar(car) {
   const ownership = car.payment + car.insurance + car.fuel + car.maintenance;
   const targetCash = Math.round(car.price * 0.2 + 1200);
   const gap = Math.max(0, targetCash - state.savings);
@@ -237,6 +240,61 @@ function calcMoney() {
   const incomeScore = incomeFit ? 25 : clamp((incomeCap / ownership) * 25, 0, 25);
   const score = Math.round(cashScore + spendScore + incomeScore);
   return { ownership, targetCash, gap, monthsReady, incomeCap, score, spendFit, incomeFit, monthlyGap };
+}
+
+function calcCarFit(car) {
+  const moneyPlan = calcMoneyForCar(car);
+  const goalScore = getGoalScore(car);
+  const reserveRoom = clamp(((state.monthlySpend - moneyPlan.ownership) / Math.max(state.monthlySpend, 1)) * 100, 0, 100);
+  const score = Math.round((moneyPlan.score * 0.62) + (goalScore * 0.26) + (reserveRoom * 0.12));
+  return {
+    car,
+    moneyPlan,
+    goalScore,
+    reserveRoom,
+    score: clamp(score, 0, 100),
+    label: getFitLabel(score),
+    reason: getFitReason(car, moneyPlan, goalScore)
+  };
+}
+
+function getGoalScore(car) {
+  const goalWeights = {
+    daily: { reliability: 0.56, grip: 0.18, power: 0.1, affordability: 0.16 },
+    street: { reliability: 0.25, grip: 0.22, power: 0.36, affordability: 0.17 },
+    track: { reliability: 0.24, grip: 0.42, power: 0.18, affordability: 0.16 },
+    show: { reliability: 0.24, grip: 0.16, power: 0.2, affordability: 0.4 }
+  };
+  const weights = goalWeights[state.goal] || goalWeights.daily;
+  const affordability = clamp(100 - ((car.price - 17000) / 19000) * 100, 0, 100);
+  return Math.round(
+    (car.reliability * weights.reliability) +
+    (car.grip * weights.grip) +
+    (car.power * weights.power) +
+    (affordability * weights.affordability)
+  );
+}
+
+function getFitLabel(score) {
+  if (score >= 82) return "Best fit";
+  if (score >= 70) return "Strong";
+  if (score >= 58) return "Possible";
+  return "Stretch";
+}
+
+function getFitReason(car, moneyPlan, goalScore) {
+  if (moneyPlan.gap > 0) return money(moneyPlan.gap) + " more cash needed before this is comfortable.";
+  if (!moneyPlan.spendFit) return money(moneyPlan.monthlyGap) + " over your monthly car budget.";
+  if (!moneyPlan.incomeFit) return "Ownership is above the 18% income guide.";
+  if (goalScore >= 76) return goalName(state.goal) + " goal lines up well with this platform.";
+  return car.note;
+}
+
+function getRankedCars() {
+  return cars.map(calcCarFit).sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return a.moneyPlan.ownership - b.moneyPlan.ownership;
+  });
 }
 
 function getServicePlan() {
@@ -299,6 +357,7 @@ function renderBuyPlan() {
   $("#monthlyTotal").textContent = money(moneyPlan.ownership);
   $("#monthsReady").textContent = Number.isFinite(moneyPlan.monthsReady) ? String(moneyPlan.monthsReady) : "No plan";
   renderBudgetGaps(moneyPlan);
+  renderCarRanking();
 
   if (moneyPlan.score >= 82) {
     $("#readinessBadge").textContent = "Ready";
@@ -313,6 +372,25 @@ function renderBuyPlan() {
     $("#readinessTitle").textContent = "Pick cheaper or save longer";
     $("#readinessText").textContent = "This setup is too expensive right now. Lower the car price, raise savings, or reduce the monthly ownership target.";
   }
+}
+
+function renderCarRanking() {
+  const ranked = getRankedCars();
+  const top = ranked[0];
+  $("#topRecommendationText").textContent = top.car.name + " is the strongest match for your current budget and " + goalName(state.goal).toLowerCase() + " goal.";
+  $("#carRankingList").innerHTML = ranked.map((fit, index) => `
+    <button class="ranking-item ${fit.car.id === state.carId ? "active" : ""}" type="button" data-car="${fit.car.id}">
+      <span class="ranking-place">${index + 1}</span>
+      <span class="ranking-main">
+        <span class="ranking-title">${fit.car.name}</span>
+        <span class="ranking-reason">${fit.reason}</span>
+      </span>
+      <span class="ranking-stats">
+        <strong>${fit.score}%</strong>
+        <small>${fit.label} / ${money(fit.moneyPlan.ownership)} monthly</small>
+      </span>
+    </button>
+  `).join("");
 }
 
 function renderBudgetGaps(moneyPlan) {

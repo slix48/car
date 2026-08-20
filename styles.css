@@ -326,6 +326,10 @@ h2 {
   padding: clamp(18px, 3vw, 28px);
 }
 
+.recommendation-panel {
+  margin-top: 12px;
+}
+
 .input-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -359,9 +363,14 @@ select:focus {
 }
 
 .result-panel p,
-#nextMoveText {
+#nextMoveText,
+.recommendation-copy {
   color: var(--muted);
   line-height: 1.6;
+}
+
+.recommendation-copy {
+  margin: -4px 0 18px;
 }
 
 .result-top {
@@ -398,7 +407,8 @@ select:focus {
 .badge-list,
 .cost-list,
 .service-list,
-.garage-actions {
+.garage-actions,
+.ranking-list {
   display: grid;
   gap: 10px;
 }
@@ -512,6 +522,72 @@ select:focus {
 
 .gap-item.warn strong {
   color: #f1c86e;
+}
+
+.ranking-item {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) minmax(160px, auto);
+  gap: 14px;
+  align-items: center;
+  min-height: 78px;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text);
+  text-align: left;
+}
+
+.ranking-item.active {
+  border-color: rgba(77, 184, 198, 0.72);
+  background: rgba(77, 184, 198, 0.13);
+}
+
+.ranking-place {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--cyan);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.ranking-title,
+.ranking-reason,
+.ranking-stats strong,
+.ranking-stats small {
+  display: block;
+}
+
+.ranking-title {
+  font-weight: 900;
+}
+
+.ranking-reason {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.ranking-stats {
+  display: grid;
+  gap: 3px;
+  justify-items: end;
+}
+
+.ranking-stats strong {
+  font-size: 24px;
+}
+
+.ranking-stats small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
 }
 
 .score-bars {
@@ -655,6 +731,19 @@ meter::-webkit-meter-optimum-value {
 
   .gap-item strong {
     text-align: left;
+    white-space: normal;
+  }
+
+  .ranking-item {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .ranking-stats {
+    grid-column: 2;
+    justify-items: start;
+  }
+
+  .ranking-stats small {
     white-space: normal;
   }
 

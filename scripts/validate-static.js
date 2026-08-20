@@ -91,6 +91,8 @@ function runAppWithSavedState(savedValue) {
 
   vm.runInNewContext(read("app.js"), sandbox, { filename: "app.js" });
   assert(getElement("#budgetGapList").innerHTML.includes("Cash buffer"), "Budget gaps did not render");
+  assert(getElement("#carRankingList").innerHTML.includes("ranking-item"), "Car ranking did not render");
+  assert(getElement("#topRecommendationText").textContent.length > 0, "Top recommendation did not render");
   return sandbox.localStorage.saved;
 }
 
