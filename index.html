@@ -104,8 +104,18 @@
                 <div><span>Estimated monthly ownership</span><strong id="monthlyTotal">$0</strong></div>
                 <div><span>Months until ready</span><strong id="monthsReady">0</strong></div>
               </div>
+              <div class="gap-list" id="budgetGapList"></div>
             </section>
           </div>
+
+          <section class="tool-panel recommendation-panel">
+            <div class="section-heading">
+              <p class="eyebrow">Best fit</p>
+              <h2>Starter car ranking</h2>
+            </div>
+            <p class="recommendation-copy" id="topRecommendationText"></p>
+            <div class="ranking-list" id="carRankingList"></div>
+          </section>
         </section>
 
         <section class="view" id="view-mods">
@@ -167,6 +177,68 @@
                 Mileage
                 <input id="mileageInput" type="number" min="0" step="500">
               </label>
+              <button class="secondary-action" type="button" data-action="use-custom-car">Use My Car</button>
+            </section>
+
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Actual car</p>
+                <h2>Profile</h2>
+              </div>
+              <div class="input-grid tight-inputs">
+                <label>
+                  Year
+                  <input id="customYearInput" type="number" min="1950" max="2100" step="1">
+                </label>
+                <label>
+                  Make / model
+                  <input id="customMakeInput" type="text" maxlength="40">
+                </label>
+                <label>
+                  Trim
+                  <input id="customTrimInput" type="text" maxlength="32">
+                </label>
+                <label>
+                  Horsepower
+                  <input id="customHpInput" type="number" min="40" step="5">
+                </label>
+                <label>
+                  Purchase price
+                  <input id="customPriceInput" type="number" min="0" step="250">
+                </label>
+                <label>
+                  Payment / month
+                  <input id="customPaymentInput" type="number" min="0" step="25">
+                </label>
+                <label>
+                  Insurance / month
+                  <input id="customInsuranceInput" type="number" min="0" step="10">
+                </label>
+                <label>
+                  Maintenance reserve
+                  <input id="customMaintenanceInput" type="number" min="0" step="10">
+                </label>
+                <label>
+                  MPG
+                  <input id="customMpgInput" type="number" min="1" step="1">
+                </label>
+                <label>
+                  Tank gallons
+                  <input id="customTankInput" type="number" min="1" step="0.5">
+                </label>
+                <label>
+                  Fuel level %
+                  <input id="fuelLevelInput" type="number" min="0" max="100" step="5">
+                </label>
+                <label>
+                  Fuel $ / gallon
+                  <input id="fuelPriceInput" type="number" min="0" step="0.10">
+                </label>
+                <label>
+                  Miles / week
+                  <input id="weeklyMilesInput" type="number" min="0" step="25">
+                </label>
+              </div>
             </section>
 
             <section class="tool-panel">
@@ -215,7 +287,45 @@
                   <span>Timeline at your mod budget</span>
                   <strong id="modTimeline">0 months</strong>
                 </div>
+                <div>
+                  <span>Remaining path estimate</span>
+                  <strong id="remainingPartsEstimate">$0</strong>
+                </div>
+                <div>
+                  <span>Monthly reserve health</span>
+                  <strong id="reserveHealth">0%</strong>
+                </div>
               </div>
+            </section>
+          </div>
+
+          <div class="ownership-grid">
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Fuel rhythm</p>
+                <h2>When to refuel</h2>
+              </div>
+              <div class="fuel-card" id="fuelCard"></div>
+            </section>
+
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Service rhythm</p>
+                <h2>What needs attention</h2>
+              </div>
+              <div class="service-list" id="serviceList"></div>
+            </section>
+
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Local garage</p>
+                <h2>Saved build</h2>
+              </div>
+              <div class="garage-actions">
+                <button class="secondary-action" type="button" data-action="export">Export build</button>
+                <button class="secondary-action danger" type="button" data-action="reset">Reset garage</button>
+              </div>
+              <p class="action-note" id="garageActionNote">Your choices are stored only in this browser.</p>
             </section>
           </div>
         </section>

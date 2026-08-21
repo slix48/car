@@ -202,7 +202,8 @@ h2 {
 .stat-grid article,
 .forecast div,
 .money-lines div,
-.build-card div {
+.build-card div,
+.fuel-card div {
   min-height: 78px;
   padding: 14px;
   background: rgba(255, 255, 255, 0.07);
@@ -213,7 +214,8 @@ h2 {
 .stat-grid span,
 .forecast span,
 .money-lines span,
-.build-card span {
+.build-card span,
+.fuel-card span {
   display: block;
   color: var(--muted);
   font-size: 12px;
@@ -223,7 +225,8 @@ h2 {
 .stat-grid strong,
 .forecast strong,
 .money-lines strong,
-.build-card strong {
+.build-card strong,
+.fuel-card strong {
   display: block;
   margin-top: 8px;
   font-size: 22px;
@@ -299,7 +302,8 @@ h2 {
 }
 
 .two-col,
-.garage-grid {
+.garage-grid,
+.ownership-grid {
   display: grid;
   gap: 12px;
 }
@@ -313,17 +317,30 @@ h2 {
 }
 
 .garage-grid {
-  grid-template-columns: 0.8fr 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ownership-grid {
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+  margin-top: 12px;
 }
 
 .tool-panel {
   padding: clamp(18px, 3vw, 28px);
 }
 
+.recommendation-panel {
+  margin-top: 12px;
+}
+
 .input-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+}
+
+.tight-inputs {
+  gap: 12px;
 }
 
 label {
@@ -353,9 +370,14 @@ select:focus {
 }
 
 .result-panel p,
-#nextMoveText {
+#nextMoveText,
+.recommendation-copy {
   color: var(--muted);
   line-height: 1.6;
+}
+
+.recommendation-copy {
+  margin: -4px 0 18px;
 }
 
 .result-top {
@@ -381,7 +403,9 @@ select:focus {
 
 .money-lines,
 .forecast,
-.build-card {
+.build-card,
+.fuel-card,
+.gap-list {
   display: grid;
   gap: 10px;
   margin-top: 18px;
@@ -389,14 +413,18 @@ select:focus {
 
 .mod-list,
 .badge-list,
-.cost-list {
+.cost-list,
+.service-list,
+.garage-actions,
+.ranking-list {
   display: grid;
   gap: 10px;
 }
 
 .mod-item,
 .badge-item,
-.cost-item {
+.cost-item,
+.service-item {
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: 12px;
@@ -408,14 +436,16 @@ select:focus {
 }
 
 .mod-item input,
-.badge-item input {
+.badge-item input,
+.service-item input {
   width: 20px;
   height: 20px;
   accent-color: var(--green);
 }
 
 .mod-title,
-.badge-title {
+.badge-title,
+.service-title {
   display: block;
   color: var(--text);
   font-weight: 800;
@@ -423,17 +453,148 @@ select:focus {
 
 .mod-meta,
 .badge-meta,
+.service-meta,
 .cost-item span {
   display: block;
   margin-top: 4px;
   color: var(--muted);
   font-size: 12px;
+  line-height: 1.35;
 }
 
 .mod-price,
 .cost-item strong {
   color: var(--steel);
   font-size: 14px;
+  white-space: nowrap;
+}
+
+.service-item {
+  grid-template-columns: auto minmax(0, 1fr) minmax(88px, auto);
+}
+
+.service-item.done {
+  opacity: 0.68;
+}
+
+.service-item strong {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+  color: var(--steel);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.service-item small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.gap-list {
+  margin-top: 12px;
+}
+
+.gap-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.gap-item span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.gap-item strong {
+  color: var(--text);
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.gap-item.ok strong {
+  color: #8ee19a;
+}
+
+.gap-item.warn {
+  border-color: rgba(216, 170, 80, 0.35);
+  background: rgba(216, 170, 80, 0.08);
+}
+
+.gap-item.warn strong {
+  color: #f1c86e;
+}
+
+.ranking-item {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) minmax(160px, auto);
+  gap: 14px;
+  align-items: center;
+  min-height: 78px;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text);
+  text-align: left;
+}
+
+.ranking-item.active {
+  border-color: rgba(77, 184, 198, 0.72);
+  background: rgba(77, 184, 198, 0.13);
+}
+
+.ranking-place {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--cyan);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.ranking-title,
+.ranking-reason,
+.ranking-stats strong,
+.ranking-stats small {
+  display: block;
+}
+
+.ranking-title {
+  font-weight: 900;
+}
+
+.ranking-reason {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.ranking-stats {
+  display: grid;
+  gap: 3px;
+  justify-items: end;
+}
+
+.ranking-stats strong {
+  font-size: 24px;
+}
+
+.ranking-stats small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 750;
   white-space: nowrap;
 }
 
@@ -478,6 +639,28 @@ meter::-webkit-meter-optimum-value {
   font-weight: 850;
 }
 
+.secondary-action {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 7px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--line);
+  font-weight: 850;
+}
+
+.secondary-action.danger {
+  color: #ffb6af;
+  background: rgba(217, 75, 67, 0.13);
+  border-color: rgba(217, 75, 67, 0.32);
+}
+
+.action-note {
+  margin: 16px 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
 .primary-action:active {
   transform: translateY(1px);
 }
@@ -504,7 +687,8 @@ meter::-webkit-meter-optimum-value {
 
   .two-col,
   .wide-left,
-  .garage-grid {
+  .garage-grid,
+  .ownership-grid {
     grid-template-columns: 1fr;
   }
 
@@ -533,6 +717,42 @@ meter::-webkit-meter-optimum-value {
   .input-grid,
   .tabs {
     grid-template-columns: 1fr;
+  }
+
+  .service-item,
+  .mod-item,
+  .badge-item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .service-item strong,
+  .mod-price {
+    grid-column: 2;
+    justify-items: start;
+  }
+
+  .gap-item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .gap-item strong {
+    text-align: left;
+    white-space: normal;
+  }
+
+  .ranking-item {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .ranking-stats {
+    grid-column: 2;
+    justify-items: start;
+  }
+
+  .ranking-stats small {
+    white-space: normal;
   }
 
   .tabs {
