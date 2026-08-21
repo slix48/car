@@ -93,6 +93,7 @@ function runAppWithSavedState(savedValue) {
   assert(getElement("#budgetGapList").innerHTML.includes("Cash buffer"), "Budget gaps did not render");
   assert(getElement("#carRankingList").innerHTML.includes("ranking-item"), "Car ranking did not render");
   assert(getElement("#topRecommendationText").textContent.length > 0, "Top recommendation did not render");
+  assert(getElement("#fuelCard").innerHTML.includes("Current range"), "Fuel card did not render");
   return sandbox.localStorage.saved;
 }
 
@@ -112,6 +113,7 @@ function validateSavedStateRecovery() {
   assert(Array.isArray(parsed.selectedMods), "Selected mods were not normalized");
   assert(parsed.nickname === "", "Empty nickname was not preserved");
   assert(parsed.mileage === 0, "Negative mileage was not clamped");
+  assert(parsed.customCar && parsed.customCar.mpg > 0, "Custom car profile was not migrated");
 }
 
 function request(port, route) {

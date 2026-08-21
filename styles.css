@@ -202,7 +202,8 @@ h2 {
 .stat-grid article,
 .forecast div,
 .money-lines div,
-.build-card div {
+.build-card div,
+.fuel-card div {
   min-height: 78px;
   padding: 14px;
   background: rgba(255, 255, 255, 0.07);
@@ -213,7 +214,8 @@ h2 {
 .stat-grid span,
 .forecast span,
 .money-lines span,
-.build-card span {
+.build-card span,
+.fuel-card span {
   display: block;
   color: var(--muted);
   font-size: 12px;
@@ -223,7 +225,8 @@ h2 {
 .stat-grid strong,
 .forecast strong,
 .money-lines strong,
-.build-card strong {
+.build-card strong,
+.fuel-card strong {
   display: block;
   margin-top: 8px;
   font-size: 22px;
@@ -314,7 +317,7 @@ h2 {
 }
 
 .garage-grid {
-  grid-template-columns: 0.8fr 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .ownership-grid {
@@ -334,6 +337,10 @@ h2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+}
+
+.tight-inputs {
+  gap: 12px;
 }
 
 label {
@@ -397,6 +404,7 @@ select:focus {
 .money-lines,
 .forecast,
 .build-card,
+.fuel-card,
 .gap-list {
   display: grid;
   gap: 10px;

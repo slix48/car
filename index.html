@@ -177,6 +177,68 @@
                 Mileage
                 <input id="mileageInput" type="number" min="0" step="500">
               </label>
+              <button class="secondary-action" type="button" data-action="use-custom-car">Use My Car</button>
+            </section>
+
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Actual car</p>
+                <h2>Profile</h2>
+              </div>
+              <div class="input-grid tight-inputs">
+                <label>
+                  Year
+                  <input id="customYearInput" type="number" min="1950" max="2100" step="1">
+                </label>
+                <label>
+                  Make / model
+                  <input id="customMakeInput" type="text" maxlength="40">
+                </label>
+                <label>
+                  Trim
+                  <input id="customTrimInput" type="text" maxlength="32">
+                </label>
+                <label>
+                  Horsepower
+                  <input id="customHpInput" type="number" min="40" step="5">
+                </label>
+                <label>
+                  Purchase price
+                  <input id="customPriceInput" type="number" min="0" step="250">
+                </label>
+                <label>
+                  Payment / month
+                  <input id="customPaymentInput" type="number" min="0" step="25">
+                </label>
+                <label>
+                  Insurance / month
+                  <input id="customInsuranceInput" type="number" min="0" step="10">
+                </label>
+                <label>
+                  Maintenance reserve
+                  <input id="customMaintenanceInput" type="number" min="0" step="10">
+                </label>
+                <label>
+                  MPG
+                  <input id="customMpgInput" type="number" min="1" step="1">
+                </label>
+                <label>
+                  Tank gallons
+                  <input id="customTankInput" type="number" min="1" step="0.5">
+                </label>
+                <label>
+                  Fuel level %
+                  <input id="fuelLevelInput" type="number" min="0" max="100" step="5">
+                </label>
+                <label>
+                  Fuel $ / gallon
+                  <input id="fuelPriceInput" type="number" min="0" step="0.10">
+                </label>
+                <label>
+                  Miles / week
+                  <input id="weeklyMilesInput" type="number" min="0" step="25">
+                </label>
+              </div>
             </section>
 
             <section class="tool-panel">
@@ -238,6 +300,14 @@
           </div>
 
           <div class="ownership-grid">
+            <section class="tool-panel">
+              <div class="section-heading">
+                <p class="eyebrow">Fuel rhythm</p>
+                <h2>When to refuel</h2>
+              </div>
+              <div class="fuel-card" id="fuelCard"></div>
+            </section>
+
             <section class="tool-panel">
               <div class="section-heading">
                 <p class="eyebrow">Service rhythm</p>
